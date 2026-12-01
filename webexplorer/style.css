@@ -3669,24 +3669,28 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
     pointer-events: none;
 }
 
-/* 2-Row Hierarchy: Row 1 Address Bar Capsule + Row 2 Command Toolbar */
+/* =========================================================================
+   Unified Media Player Design System (Desktop + Mobile Layout & List/Grid Cards)
+   ========================================================================= */
+
+/* Frameless, breathable 2-row sub-bar matching Media Player's airy hierarchy */
 .breadcrumb-container {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
-    padding: 10px 14px;
+    padding: 4px 2px;
     margin-bottom: 14px;
-    background: rgba(24, 34, 53, 0.72);
-    border: 1px solid var(--border-card);
-    border-radius: 12px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
 }
 .breadcrumb-left-group {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 0;
+    border-bottom: none;
 }
 .address-bar-pill {
     flex: 1;
@@ -3697,13 +3701,13 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
     gap: 8px;
     min-height: 36px;
     padding: 3px 6px 3px 12px;
-    background: rgba(9, 13, 22, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 8px;
     transition: border-color 0.15s ease;
 }
 .address-bar-pill:focus-within {
-    border-color: rgba(56, 189, 248, 0.55);
+    border-color: var(--accent);
 }
 .address-bar-pill .breadcrumbs {
     flex: 1;
@@ -3741,44 +3745,89 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
     gap: 10px;
 }
 
+/* Media Player-matched List View (uniform 8px gap + rounded icon box) */
+.content-view.list-view {
+    gap: 8px;
+}
+.list-row {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-card);
+    background-color: var(--bg-card);
+}
+.list-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.list-row .list-icon .svg-ico {
+    width: 18px;
+    height: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .list-row:hover {
+        background-color: var(--bg-hover);
+        border-color: rgba(56, 189, 248, 0.32);
+    }
+}
+@media (hover: none) {
+    .list-row:hover {
+        background-color: var(--bg-card);
+        border-color: var(--border-card);
+    }
+}
+
+/* Media Player-matched Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
-    /* Mobile Row 1: Brand + Refresh, Row 2: Full-width Search */
+    .app-container {
+        padding: 10px;
+    }
     .navbar {
         padding: 10px 12px;
         gap: 8px;
         margin-bottom: 10px;
+        border-radius: 10px;
+    }
+    .brand h1 {
+        font-size: 1.08rem;
     }
     .search-bar {
         flex: 0 0 100% !important;
         width: 100% !important;
+        max-width: 100% !important;
         order: 3;
         padding-top: 0;
     }
     .search-input-wrap input {
         height: 36px;
         font-size: 16px;
+        border-radius: 8px;
     }
-    /* Mobile 2-Row Clean Hierarchy: Full-width Address Bar + Spacious Action Row */
+    /* Frameless 2-row sub-bar matching Media Player mobile rhythm */
     .breadcrumb-container {
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
-        padding: 8px 10px;
+        padding: 2px 0;
         margin-bottom: 8px;
-        background: rgba(24, 34, 53, 0.72);
-        border: 1px solid var(--border-card);
-        border-radius: 10px;
+        background: transparent;
+        border: none;
+        border-radius: 0;
     }
     .breadcrumb-left-group {
         width: 100%;
         flex: none;
-        padding-bottom: 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        padding-bottom: 0;
+        border-bottom: none;
         gap: 6px;
     }
     .address-bar-pill {
         min-height: 34px;
         padding: 2px 4px 2px 10px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
         border-radius: 8px;
     }
     .breadcrumb-left-group #disk-widget {
@@ -3798,34 +3847,70 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
     .action-buttons > label.btn,
     .action-buttons > #btn-new-folder {
         flex: 1;
-        height: 34px;
-        font-size: 0.8rem;
+        height: 32px;
+        font-size: 0.78rem;
+        border-radius: 8px;
         justify-content: center;
     }
     .action-buttons #btn-more-tools {
-        width: 34px;
-        height: 34px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
         flex-shrink: 0;
     }
-    /* Mobile Utility Strip: Lighter ghost-pill look to reduce visual box clutter */
+    /* Utility Strip matching Media Player's 31px segmented bar */
     .mobile-utility-strip {
         gap: 6px;
         margin-bottom: 10px;
-        padding: 0 2px;
+        padding: 0;
+    }
+    .mob-util-select,
+    .mob-util-btn {
+        height: 31px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+        border-radius: 8px;
+        font-size: 0.76rem;
     }
     .mob-util-select {
         flex: 1;
-        height: 32px;
-        background: rgba(24, 34, 53, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
-        font-size: 0.8rem;
     }
-    .mob-util-btn {
-        height: 32px;
-        background: rgba(24, 34, 53, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
-        font-size: 0.78rem;
+    /* Media Player-matched Mobile Grid Cards */
+    .content-view.grid-view {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .item-card {
+        border-radius: 10px;
+    }
+    .folder-card .card-thumbnail {
+        height: 76px;
+    }
+    .card-thumbnail {
+        height: 92px;
+    }
+    .item-icon .svg-ico {
+        width: 34px;
+        height: 34px;
+    }
+    .card-info {
+        padding: 8px 10px;
+    }
+    .item-name {
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+    /* Mobile List View matching Media Player's clean uniform rows */
+    .list-header {
+        display: none;
+    }
+    .list-row {
+        grid-template-columns: 24px 36px 1fr auto;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .list-row .list-date,
+    .list-row .list-actions {
+        display: none;
     }
 }
