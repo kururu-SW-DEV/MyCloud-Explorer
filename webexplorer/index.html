@@ -10,7 +10,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css?v=20261202_5">
+    <link rel="stylesheet" href="style.css?v=20261202_6">
 </head>
 <body>
     <div class="app-container">
@@ -47,7 +47,7 @@
             </div>
         </header>
 
-        <!-- Sub-bar: Breadcrumbs, Layout/Sort toggles & Actions -->
+        <!-- Sub-bar: Row 1 Address Bar + Row 2 Command Toolbar -->
         <div class="breadcrumb-container">
             <div class="breadcrumb-left-group">
                 <button id="btn-mob-up" class="btn-crumb-tool btn-mobile-only" type="button" title="상위 폴더로 이동" aria-label="상위 폴더" disabled>
@@ -56,20 +56,28 @@
                 <button id="btn-toggle-sidebar" class="btn-crumb-tool btn-sidebar-toggle" title="좌측 폴더 트리 사이드바 열기/닫기" aria-label="폴더 트리 사이드바">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
                 </button>
-                <div class="breadcrumbs" id="breadcrumbs">
-                    <span class="crumb active">shares</span>
+                <div class="address-bar-pill">
+                    <div class="breadcrumbs" id="breadcrumbs">
+                        <span class="crumb active">shares</span>
+                    </div>
+                    <input type="text" id="path-direct-input" class="path-direct-input" placeholder="경로 입력 후 Enter (예: Public/Movies)" style="display: none;">
+                    <div class="breadcrumb-tools">
+                        <button id="btn-edit-path" class="btn-crumb-tool" title="경로 직접 입력 이동">/</button>
+                        <button id="btn-copy-path" class="btn-crumb-tool db-copy-btn" title="현재 경로 복사" aria-label="현재 경로 복사">
+                            <span class="db-cp-ic" aria-hidden="true">
+                                <svg class="db-i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
+                                <svg class="db-i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            </span>
+                            <span class="db-cp-roll"><span class="db-cp-w"><b>복사</b><b>복사됨</b></span></span>
+                        </button>
+                        <button id="btn-pin-favorite" class="btn-crumb-tool" title="현재 폴더를 즐겨찾기에 고정/해제" aria-label="즐겨찾기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="star-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                    </div>
                 </div>
-                <input type="text" id="path-direct-input" class="path-direct-input" placeholder="경로 입력 후 Enter (예: Public/Movies)" style="display: none;">
-                <div class="breadcrumb-tools">
-                    <button id="btn-edit-path" class="btn-crumb-tool" title="경로 직접 입력 이동">/</button>
-                    <button id="btn-copy-path" class="btn-crumb-tool db-copy-btn" title="현재 경로 복사" aria-label="현재 경로 복사">
-                        <span class="db-cp-ic" aria-hidden="true">
-                            <svg class="db-i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
-                            <svg class="db-i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                        </span>
-                        <span class="db-cp-roll"><span class="db-cp-w"><b>복사</b><b>복사됨</b></span></span>
-                    </button>
-                    <button id="btn-pin-favorite" class="btn-crumb-tool" title="현재 폴더를 즐겨찾기에 고정/해제" aria-label="즐겨찾기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="star-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                <div class="stats disk-stats" id="disk-widget" style="cursor: pointer;" title="클릭하여 NAS 실시간 시스템 리소스(CPU/RAM/디스크) 상태 보기">
+                    <span id="disk-text">계산 중...</span>
+                    <div class="disk-bar-bg">
+                        <div class="disk-bar-fill" id="disk-fill" style="width: 0%;"></div>
+                    </div>
                 </div>
             </div>
 
@@ -138,13 +146,6 @@
                         </button>
                     </div>
                     <button id="btn-grid-size" class="btn-layout btn-grid-size-standalone" title="타일 크기 전환 (작게 / 보통 / 크게)">M</button>
-
-                    <div class="stats disk-stats" id="disk-widget" style="cursor: pointer;" title="클릭하여 NAS 실시간 시스템 리소스(CPU/RAM/디스크) 상태 보기">
-                        <span id="disk-text">계산 중...</span>
-                        <div class="disk-bar-bg">
-                            <div class="disk-bar-fill" id="disk-fill" style="width: 0%;"></div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
