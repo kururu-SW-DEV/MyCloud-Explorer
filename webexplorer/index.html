@@ -99,6 +99,9 @@
                             <button id="btn-large-files" class="more-menu-item" type="button" role="menuitem"><span>대용량 파일 Top 50</span></button>
                             <button id="btn-duplicates" class="more-menu-item" type="button" role="menuitem"><span>중복 파일 찾기 · 정리</span></button>
                             <div class="more-menu-divider"></div>
+                            <button id="btn-open-trash" class="more-menu-item" type="button" role="menuitem" title="삭제된 항목 복원 및 휴지통 비우기"><span>휴지통</span><span id="trash-count-badge" class="trash-count-badge" style="display: none;">0</span></button>
+                            <button id="btn-open-system" class="more-menu-item" type="button" role="menuitem" title="NAS CPU, 메모리, 스토리지 실시간 상태 모니터"><span>시스템 상태</span></button>
+                            <div class="more-menu-divider"></div>
                             <div class="more-menu-policy-row">
                                 <span>업로드 충돌</span>
                                 <select id="upload-conflict-policy" class="upload-policy-select" title="동일 파일명 업로드 시 충돌 처리 정책">
@@ -260,21 +263,6 @@
                 </div>
             </div>
         </main>
-
-        <!-- Statusbar -->
-        <footer class="app-statusbar">
-            <div class="status-left">
-                <span id="status-item-count">0개 항목</span>
-                <span class="status-divider">|</span>
-                <span id="status-selection-info">선택된 항목 없음</span>
-                <button id="btn-clear-selection" class="btn-clear-sel" style="display: none;">선택 해제</button>
-            </div>
-            <div class="status-right">
-                <button id="btn-open-trash" class="btn-link-style" title="삭제된 항목 복원 및 휴지통 비우기">휴지통 <span id="trash-count-badge" class="trash-count-badge" style="display: none;">0</span></button>
-                <span class="status-divider">|</span>
-                <button id="btn-open-system" class="btn-link-style" title="NAS CPU, 메모리, 가동시간 실시간 상태 모니터">시스템 상태</button>
-            </div>
-        </footer>
     </div>
 
     <!-- Right-Click Context Menu -->
@@ -669,6 +657,6 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast"></div>
 
-    <script src="app.js?v=20261202_3"></script>
+    <script src="app.js?v=20261202_4"></script>
 </body>
 </html>

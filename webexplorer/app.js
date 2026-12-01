@@ -1051,9 +1051,11 @@ function renderItems() {
     currentAudioList = files.filter(f => AUDIO_EXTS.includes((f.ext || '').toLowerCase()));
 
     const totalCount = dirs.length + files.length;
-    statusItemCount.textContent = (query || activeCategory !== 'all' || isDeepSearchMode)
-        ? `${totalCount}개 항목 (필터/검색됨)`
-        : `${totalCount}개 항목 (폴더 ${dirs.length}, 파일 ${files.length})`;
+    if (statusItemCount) {
+        statusItemCount.textContent = (query || activeCategory !== 'all' || isDeepSearchMode)
+            ? `${totalCount}개 항목 (필터/검색됨)`
+            : `${totalCount}개 항목 (폴더 ${dirs.length}, 파일 ${files.length})`;
+    }
 
     fileContainer.innerHTML = '';
     const sizeClass = (viewMode === 'grid')
@@ -2839,30 +2841,34 @@ function updateSelectionUI() {
     document.body.classList.toggle('has-mobile-selection-bar', count > 0);
 
     if (count === 0) {
-        statusSelectionInfo.textContent = '선택된 항목 없음';
+        if (statusSelectionInfo) statusSelectionInfo.textContent = '선택된 항목 없음';
         return;
     }
 
-    let totalBytes = 0;
-    const allMap = new Map();
-    currentFiles.forEach(f => allMap.set(f.rel_path, f.size || 0));
-    selectedPaths.forEach(p => {
-        if (allMap.has(p)) {
-            totalBytes += allMap.get(p);
-        }
-    });
+    if (statusSelectionInfo) {
+        let totalBytes = 0;
+        const allMap = new Map();
+        currentFiles.forEach(f => allMap.set(f.rel_path, f.size || 0));
+        selectedPaths.forEach(p => {
+            if (allMap.has(p)) {
+                totalBytes += allMap.get(p);
+            }
+        });
 
-    statusSelectionInfo.textContent = totalBytes > 0
-        ? `${count}개 항목 선택됨 (파일 합계: ${formatBytesJS(totalBytes)})`
-        : `${count}개 항목 선택됨`;
+        statusSelectionInfo.textContent = totalBytes > 0
+            ? `${count}개 항목 선택됨 (파일 합계: ${formatBytesJS(totalBytes)})`
+            : `${count}개 항목 선택됨`;
+    }
+}
+
+function clearAllSelection() {
+    selectedPaths.clear();
+    syncDOMSelectionState();
+    updateSelectionUI();
 }
 
 if (btnClearSelection) {
-    btnClearSelection.onclick = () => {
-        selectedPaths.clear();
-        syncDOMSelectionState();
-        updateSelectionUI();
-    };
+    btnClearSelection.onclick = clearAllSelection;
 }
 
 function toggleSelectAll() {
@@ -5024,7 +5030,7 @@ const mobBtnCopy = document.getElementById('mob-btn-copy');
 const mobBtnMove = document.getElementById('mob-btn-move');
 const mobBtnCompress = document.getElementById('mob-btn-compress');
 const mobBtnDelete = document.getElementById('mob-btn-delete');
-if (mobBtnClear && btnClearSelection) mobBtnClear.onclick = () => btnClearSelection.click();
+if (mobBtnClear) mobBtnClear.onclick = clearAllSelection;
 if (mobBtnDownload && btnDownloadSelected) mobBtnDownload.onclick = () => btnDownloadSelected.click();
 if (mobBtnCopy && btnCopySelected) mobBtnCopy.onclick = () => btnCopySelected.click();
 if (mobBtnMove && btnMoveSelected) mobBtnMove.onclick = () => btnMoveSelected.click();
