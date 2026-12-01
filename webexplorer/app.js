@@ -4199,8 +4199,9 @@ function mountStorageMeter(hostEl, smData) {
     }
 
     const HT = S(0), HH = S(44);
-    tune(HT, T.soft[0], T.soft[1]);
-    tune(HH, T.soft[0], T.soft[1]);
+    const critDamp = (k) => 2 * Math.sqrt(k);
+    tune(HT, 300, critDamp(300));
+    tune(HH, 300, critDamp(300));
 
     const total = roller(numEl, 38);
     const C = smData.categories.slice(0, 3).map((d, i) => {
@@ -4214,7 +4215,6 @@ function mountStorageMeter(hostEl, smData) {
             <div class="sm-pan" id="sm-pan-${i}">
                 <div class="sm-pan-in">
                     <div class="sm-file sm-roll-line"></div>
-                    <button type="button" class="sm-free" tabindex="-1"><span class="sm-free-in"></span></button>
                 </div>
             </div>
         `;
@@ -4222,25 +4222,23 @@ function mountStorageMeter(hostEl, smData) {
         const row = wrap.querySelector('.sm-row');
         const pan = wrap.querySelector('.sm-pan');
         const panIn = wrap.querySelector('.sm-pan-in');
-        const free = wrap.querySelector('.sm-free');
         const c = {
-            i, d, row, pan, panIn, free,
+            i, d, row, pan, panIn,
             dot: wrap.querySelector('.sm-dot'),
             sz: rollLine(wrap.querySelector('.sm-sz')),
             file: rollLine(wrap.querySelector('.sm-file'), 36),
-            btn: rollLine(wrap.querySelector('.sm-free-in'), 34),
             queue: Array.isArray(d.files) ? d.files.slice() : [],
             size: Number(d.size_gb) || 0,
-            state: 'idle',
             W: S(0), H: S(1), O: S(1), P: S(0), D: S(1)
         };
         tune(c.W, T.soft[0], T.soft[1]);
         tune(c.H, T.pop[0], T.pop[1]);
         tune(c.O, T.fade[0], T.fade[1]);
-        tune(c.P, T.soft[0], T.soft[1]);
+        tune(c.P, 300, critDamp(300));
         tune(c.D, T.pop[0], T.pop[1]);
         return c;
     });
+    catsEl.style.height = (C.length * 44 + 50) + 'px';
 
     const fmtGb = v => `${v.toFixed(1)} GB`;
     const otherSystemGb = Math.max(0, (Number(smData.used_gb) || 0) - C.reduce((a, c) => a + c.size, 0));
@@ -4250,26 +4248,7 @@ function mountStorageMeter(hostEl, smData) {
         if (f) {
             c.file.set(f.rel_path, `<b>${escapeHtml(f.name)}</b><em>${escapeHtml(f.folder)} · ${escapeHtml(f.size_formatted)}</em>`);
         } else {
-            c.file.set('tidy', '<b>정리할 대용량 항목 없음</b><em>상위 파일이 모두 정리되었습니다</em>');
-        }
-        c.free.style.visibility = f ? '' : 'hidden';
-    }
-
-    function setBtn(c, s, freedGb) {
-        c.state = s;
-        c.free.classList.toggle('is-done', s === 'done');
-        if (s === 'idle') {
-            const f = c.queue[0];
-            const lbl = f ? `${f.size_gb >= 0.1 ? f.size_gb.toFixed(1) + ' GB' : f.size_formatted} 비우기` : '비우기';
-            c.btn.set('idle_' + (f ? f.rel_path : ''), lbl);
-            c.free.setAttribute('aria-label', lbl);
-        } else if (s === 'busy') {
-            c.btn.set('busy', '<span class="sm-spin" aria-hidden="true"></span>');
-            c.free.setAttribute('aria-label', '휴지통으로 이동 중');
-        } else if (s === 'done') {
-            const txt = `${freedGb >= 0.1 ? freedGb.toFixed(1) + ' GB' : '완료'} 확보`;
-            c.btn.set('done_' + freedGb, `${CHECK}${txt}`);
-            c.free.setAttribute('aria-label', txt);
+            c.file.set('tidy', '<b>표시할 대용량 항목 없음</b><em>해당 분류에 파일이 없습니다</em>');
         }
     }
 
@@ -4289,12 +4268,11 @@ function mountStorageMeter(hostEl, smData) {
         if (i === sel) return;
         sel = i;
         HT.t = i * 44;
-        HH.t = C[i].queue.length ? 94 : 44;
+        HH.t = 94;
         C.forEach(c => {
             const on = c.i === i;
             c.row.setAttribute('aria-expanded', String(on));
-            c.free.tabIndex = on && c.queue.length ? 0 : -1;
-            c.P.t = on && c.queue.length ? 1 : 0;
+            c.P.t = on ? 1 : 0;
             c.H.t = 1;
             c.O.t = on ? 1 : 0.32;
             if (on) {
@@ -4304,57 +4282,8 @@ function mountStorageMeter(hostEl, smData) {
         });
     }
 
-    async function freeUp(c) {
-        if (c.state !== 'idle' || !c.queue.length) return;
-        const f = c.queue[0];
-        if (!confirm(`'${f.name}' (${f.size_formatted})을(를) 휴지통으로 이동하여 용량을 확보할까요?\n(하단 '휴지통'에서 언제든 복원할 수 있습니다.)`)) return;
-        press(c.free);
-        setBtn(c, 'busy');
-        try {
-            const fd = new FormData();
-            fd.append('items[]', f.rel_path);
-            fd.append('_csrf', getCsrfToken());
-            const resp = await fetch('api.php?action=delete', {
-                method: 'POST',
-                headers: { 'X-CSRF-Token': getCsrfToken() },
-                body: fd
-            });
-            const data = await resp.json();
-            if (!data.success) {
-                setBtn(c, 'idle');
-                showToast(`이동 실패: ${data.errors ? data.errors.join(', ') : '권한 확인 필요'}`);
-                return;
-            }
-            c.queue.shift();
-            c.size = Math.max(0, Math.round((c.size - f.size_gb) * 100) / 100);
-            refresh(false);
-            setBtn(c, 'done', f.size_gb);
-            c.H.x = 0.7; // squeeze spring on shrink
-            invalidateFolderCache();
-            loadFolder(currentPath, false, true);
-            after(1.1, () => {
-                c.P.t = 0;
-                c.free.tabIndex = -1;
-                if (sel === c.i) HH.t = 44;
-            });
-            after(1.6, () => {
-                showFile(c);
-                setBtn(c, 'idle');
-                if (sel === c.i && c.queue.length) {
-                    c.P.t = 1;
-                    c.free.tabIndex = 0;
-                    HH.t = 94;
-                }
-            });
-        } catch (e) {
-            setBtn(c, 'idle');
-            showToast('요청 중 오류가 발생했습니다.');
-        }
-    }
-
     const isSpringSettled = (s) => Math.abs(s.x - s.t) < 0.001 && Math.abs(s.v) < 0.001;
     let rafId = 0;
-    let spin = 0;
     let last = performance.now();
     function wakeLoop() {
         if (!rafId) {
@@ -4364,8 +4293,7 @@ function mountStorageMeter(hostEl, smData) {
     }
 
     C.forEach(c => {
-        c.row.addEventListener('click', () => { press(c.row); pick(c.i); wakeLoop(); });
-        c.free.addEventListener('click', () => { wakeLoop(); freeUp(c); });
+        c.row.addEventListener('click', () => { pick(c.i); wakeLoop(); });
     });
     catsEl.addEventListener('keydown', e => {
         if (!['ArrowUp', 'ArrowDown'].includes(e.key) || !e.target.classList.contains('sm-row')) return;
@@ -4376,7 +4304,7 @@ function mountStorageMeter(hostEl, smData) {
         C[n].row.focus();
     });
 
-    C.forEach(c => { showFile(c); setBtn(c, 'idle'); });
+    C.forEach(c => { showFile(c); });
     refresh(true);
     pick(0);
     C.forEach(c => { c.P.x = c.P.t; c.O.x = c.O.t; c.H.x = c.H.t; c.D.x = 1; });
@@ -4393,7 +4321,6 @@ function mountStorageMeter(hostEl, smData) {
         const sub = 4;
         for (let k = 0; k < sub; k++) {
             const sdt = dt / sub;
-            spin += sdt;
             total.step(sdt);
             step(HT, sdt);
             step(HH, sdt);
@@ -4401,7 +4328,6 @@ function mountStorageMeter(hostEl, smData) {
                 [c.W, c.H, c.O, c.P, c.D].forEach(s => step(s, sdt));
                 c.sz.step(sdt);
                 c.file.step(sdt);
-                c.btn.step(sdt);
             });
         }
         total.render();
@@ -4412,9 +4338,7 @@ function mountStorageMeter(hostEl, smData) {
         const visualCap = Math.max(CAP, sumCats * 1.05);
         const kScale = bw / visualCap;
         let x = 0;
-        let busyCount = 0;
         C.forEach((c, j) => {
-            if (c.state === 'busy') busyCount++;
             const rawW = Math.max(0, c.W.x * kScale);
             const w = c.size > 0.01 ? Math.max(8, rawW) : rawW;
             const seg = segs[j];
@@ -4424,20 +4348,17 @@ function mountStorageMeter(hostEl, smData) {
                 seg.style.opacity = clamp(c.O.x, 0, 1).toFixed(3);
             }
             x += w;
-            const p = clamp(c.P.x, 0, 1.06);
+            const p = clamp(c.P.x, 0, 1);
             c.pan.style.height = (50 * p).toFixed(2) + 'px';
             c.panIn.style.opacity = clamp(c.P.x * 1.8 - 0.8, 0, 1).toFixed(3);
-            c.panIn.style.transform = `translateY(${((1 - clamp(c.P.x, 0, 1)) * -8).toFixed(2)}px)`;
+            c.panIn.style.transform = `translateY(${((1 - p) * -6).toFixed(2)}px)`;
             c.dot.style.transform = `scale(${Math.max(0, c.D.x).toFixed(4)})`;
             c.sz.render();
             c.file.render();
-            c.btn.render();
-            const sp = c.free.querySelector('.sm-spin');
-            if (sp) sp.style.transform = `rotate(${(spin * 470 % 360).toFixed(1)}deg)`;
         });
 
-        // Auto-sleep rAF when all springs settle, no timers pending, and no busy spinner
-        let active = timers.length > 0 || busyCount > 0 || !isSpringSettled(HT) || !isSpringSettled(HH);
+        // Auto-sleep rAF when all springs settle and no timers pending
+        let active = timers.length > 0 || !isSpringSettled(HT) || !isSpringSettled(HH);
         if (!active) {
             for (const c of C) {
                 if (!isSpringSettled(c.W) || !isSpringSettled(c.H) || !isSpringSettled(c.O) || !isSpringSettled(c.P) || !isSpringSettled(c.D)) {

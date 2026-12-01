@@ -2664,6 +2664,7 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
     position: relative;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 }
 .sm-cats > div {
     position: relative;
@@ -2753,7 +2754,7 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
     align-items: center;
     gap: 10px;
     height: 50px;
-    padding: 0 8px 6px 32px;
+    padding: 0 12px 6px 32px;
     will-change: opacity, transform;
 }
 .sm-file {
