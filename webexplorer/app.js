@@ -3988,7 +3988,7 @@ btnViewGrid.onclick = () => {
     safeSetItem('mycloud_explorer_view', 'grid');
     btnViewGrid.classList.add('active');
     btnViewList.classList.remove('active');
-    if (btnGridSize) btnGridSize.style.display = 'inline-flex';
+    if (btnGridSize) btnGridSize.disabled = false;
     renderItems();
 };
 
@@ -3997,7 +3997,7 @@ btnViewList.onclick = () => {
     safeSetItem('mycloud_explorer_view', 'list');
     btnViewList.classList.add('active');
     btnViewGrid.classList.remove('active');
-    if (btnGridSize) btnGridSize.style.display = 'none';
+    if (btnGridSize) btnGridSize.disabled = true;
     renderItems();
 };
 
@@ -6206,7 +6206,7 @@ window.addEventListener('keydown', (e) => {
 if (viewMode === 'list') {
     btnViewList.classList.add('active');
     btnViewGrid.classList.remove('active');
-    if (btnGridSize) btnGridSize.style.display = 'none';
+    if (btnGridSize) btnGridSize.disabled = true;
 }
 updateSortUI();
 renderFavoritesUI();

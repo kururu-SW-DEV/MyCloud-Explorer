@@ -3650,3 +3650,21 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
         font-size: 16px;
     }
 }
+
+/* Standalone Grid Size Pill (prevents layout-toggle width jump on Grid/List switch) */
+.btn-grid-size-standalone {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+    font-weight: 700;
+    transition: opacity 0.18s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.btn-grid-size-standalone:disabled {
+    opacity: 0.28;
+    cursor: default;
+    pointer-events: none;
+}
