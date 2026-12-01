@@ -1,0 +1,26 @@
+# Local backups & generated dumps
+_backup_*/
+SOURCE_CODE.md
+*.bak
+*.orig
+
+# Local deploy scripts & credentials
+deploy_webexplorer.py
+ssh_client.py
+.env
+.env.*
+*.pem
+*.key
+
+# Python / OS / IDE artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Runtime cache / temp files
+webexplorer/test_*.php
+.explorer_tmp_uploads/

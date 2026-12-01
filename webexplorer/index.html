@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MyCloud Explorer</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css?v=20261201_1">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header (Navbar matching MyCloud Media Player) -->
+        <header class="navbar">
+            <div class="brand" onclick="loadFolder('')" style="cursor: pointer;" title="홈으로 이동 (shares)">
+                <span class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                </span>
+                <h1>MyCloud <span>Explorer</span></h1>
+            </div>
+
+            <div class="search-bar springy-search">
+                <div class="search-input-wrap">
+                    <input type="text" id="search-input" placeholder="파일 또는 폴더 검색 (하위 폴더 포함)..." autocomplete="off">
+                    <button id="search-clear" class="clear-btn" title="검색어 지우기">&times;</button>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <button id="btn-cmd-palette" class="btn btn-secondary" title="빠른 이동 · 명령 팔레트 (Ctrl+K)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Ctrl+K</span>
+                </button>
+                <button id="btn-back" class="btn btn-secondary" title="뒤로 가기" disabled aria-label="뒤로 가기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <button id="btn-up" class="btn btn-secondary" title="상위 폴더로 (Backspace)" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                    <span>상위</span>
+                </button>
+                <button id="btn-refresh" class="btn btn-secondary" title="새로고침">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    <span>새로고침</span>
+                </button>
+                <a href="/player/" class="btn btn-secondary btn-nav-switch" id="btn-player-nav" title="MyCloud Player로 이동">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span>Player</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="nav-arrow"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+        </header>
+
+        <!-- Sub-bar: Breadcrumbs, Layout/Sort toggles & Actions -->
+        <div class="breadcrumb-container">
+            <div class="breadcrumb-left-group">
+                <button id="btn-mob-up" class="btn-crumb-tool btn-mobile-only" type="button" title="상위 폴더로 이동" aria-label="상위 폴더" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button id="btn-toggle-sidebar" class="btn-crumb-tool btn-sidebar-toggle" title="좌측 폴더 트리 사이드바 열기/닫기" aria-label="폴더 트리 사이드바">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                </button>
+                <div class="breadcrumbs" id="breadcrumbs">
+                    <span class="crumb active">shares</span>
+                </div>
+                <input type="text" id="path-direct-input" class="path-direct-input" placeholder="경로 입력 후 Enter (예: Public/Movies)" style="display: none;">
+                <div class="breadcrumb-tools">
+                    <button id="btn-edit-path" class="btn-crumb-tool" title="경로 직접 입력 이동">/</button>
+                    <button id="btn-copy-path" class="btn-crumb-tool db-copy-btn" title="현재 경로 복사" aria-label="현재 경로 복사">
+                        <span class="db-cp-ic" aria-hidden="true">
+                            <svg class="db-i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
+                            <svg class="db-i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        </span>
+                        <span class="db-cp-roll"><span class="db-cp-w"><b>복사</b><b>복사됨</b></span></span>
+                    </button>
+                    <button id="btn-pin-favorite" class="btn-crumb-tool" title="현재 폴더를 즐겨찾기에 고정/해제" aria-label="즐겨찾기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="star-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></button>
+                </div>
+            </div>
+
+            <div class="toolbar-right">
+                <div class="action-buttons">
+                    <label for="file-upload-input" class="btn btn-accent" style="cursor: pointer;" title="파일 업로드 (폴더/파일 드래그 앤 드롭 지원)">
+                        업로드
+                        <input type="file" id="file-upload-input" multiple style="display: none;">
+                    </label>
+                    <button id="btn-new-folder" class="btn btn-secondary" title="새 폴더 만들기">+ 새 폴더</button>
+                    <button id="btn-toggle-select-all" class="btn btn-secondary" title="전체 선택/해제 (Ctrl+A)">전체선택</button>
+                    <div class="more-tools-wrap" id="more-tools-wrap">
+                        <button id="btn-more-tools" class="btn btn-secondary" type="button" aria-expanded="false" aria-haspopup="menu" title="추가 도구 및 분석 기능"><span class="more-label-desk">더보기 ▾</span><span class="more-label-mob" aria-hidden="true">⋯</span></button>
+                        <div class="more-tools-menu" id="more-tools-menu" role="menu">
+                            <button id="btn-mob-select-all" class="more-menu-item mob-menu-only" type="button" role="menuitem"><span>전체 선택 / 해제</span></button>
+                            <button id="btn-mob-copy-path" class="more-menu-item mob-menu-only" type="button" role="menuitem"><span>현재 경로 복사</span></button>
+                            <button id="btn-mob-edit-path" class="more-menu-item mob-menu-only" type="button" role="menuitem"><span>경로 직접 입력 이동</span></button>
+                            <div class="more-menu-divider mob-menu-only"></div>
+                            <label for="folder-upload-input" class="more-menu-item" role="menuitem" style="cursor: pointer;">
+                                <span>폴더 통째로 업로드</span>
+                                <input type="file" id="folder-upload-input" webkitdirectory directory multiple style="display: none;">
+                            </label>
+                            <button id="btn-new-file" class="more-menu-item" type="button" role="menuitem"><span>+ 새 텍스트 문서</span></button>
+                            <button id="btn-invert-selection" class="more-menu-item" type="button" role="menuitem"><span>선택 반전</span><span class="more-menu-hint">Ctrl+I</span></button>
+                            <div class="more-menu-divider"></div>
+                            <button id="btn-recent-files" class="more-menu-item" type="button" role="menuitem"><span>최근 수정 파일 Top 100</span></button>
+                            <button id="btn-large-files" class="more-menu-item" type="button" role="menuitem"><span>대용량 파일 Top 50</span></button>
+                            <button id="btn-duplicates" class="more-menu-item" type="button" role="menuitem"><span>중복 파일 찾기 · 정리</span></button>
+                            <div class="more-menu-divider"></div>
+                            <div class="more-menu-policy-row">
+                                <span>업로드 충돌</span>
+                                <select id="upload-conflict-policy" class="upload-policy-select" title="동일 파일명 업로드 시 충돌 처리 정책">
+                                    <option value="rename">자동변경</option>
+                                    <option value="skip">건너뛰기</option>
+                                    <option value="backup_overwrite">백업후덮기</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="btn-download-selected" class="btn btn-secondary btn-highlight" style="display:none;" title="선택 항목 일괄 다운로드 (복수 선택 시 ZIP 묶음 스트리밍)">다운로드 (<span id="selected-dl-count">0</span>)</button>
+                    <button id="btn-batch-rename" class="btn btn-secondary btn-highlight" style="display:none;" title="선택 항목 일괄 이름 변경">일괄이름변경</button>
+                    <button id="btn-compress-selected" class="btn btn-secondary btn-highlight" style="display:none;" title="선택 항목을 ZIP 파일로 압축">ZIP 압축</button>
+                    <button id="btn-copy-selected" class="btn btn-secondary btn-highlight" style="display:none;" title="선택 항목 복사 준비 (Ctrl+C)">복사 (<span id="selected-copy-count">0</span>)</button>
+                    <button id="btn-move-selected" class="btn btn-secondary btn-highlight" style="display:none;" title="선택 항목 잘라내기/이동 준비 (Ctrl+X)">이동 (<span id="selected-move-count">0</span>)</button>
+                    <button id="btn-delete-selected" class="btn btn-danger" style="display:none;" title="선택 항목 삭제 (Delete)">삭제 (<span id="selected-count">0</span>)</button>
+                </div>
+
+                <div class="toolbar-controls-row">
+                    <div class="sort-toggle" title="정렬 기준">
+                        <button id="btn-sort-name" class="btn-sort active" data-sort="name">이름 <span class="sort-arrow">▲</span></button>
+                        <button id="btn-sort-date" class="btn-sort" data-sort="mtime">날짜 <span class="sort-arrow"></span></button>
+                        <button id="btn-sort-size" class="btn-sort" data-sort="size">크기 <span class="sort-arrow"></span></button>
+                    </div>
+
+                    <div class="layout-toggle" title="목록 표시 형태 및 타일 크기">
+                        <button id="btn-view-grid" class="btn-layout active" title="타일 형식으로 보기">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            <span>타일</span>
+                        </button>
+                        <button id="btn-view-list" class="btn-layout" title="목록(리스트) 형식으로 보기">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            <span>목록</span>
+                        </button>
+                        <button id="btn-grid-size" class="btn-layout" title="타일 크기 전환 (작게 / 보통 / 크게)">M</button>
+                    </div>
+
+                    <div class="stats disk-stats" id="disk-widget" style="cursor: pointer;" title="클릭하여 NAS 실시간 시스템 리소스(CPU/RAM/디스크) 상태 보기">
+                        <span id="disk-text">계산 중...</span>
+                        <div class="disk-bar-bg">
+                            <div class="disk-bar-fill" id="disk-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Compact 1-Line Utility Strip (Replaces Sort + Layout + Disk + 6 Category Chips on Mobile) -->
+        <div class="mobile-utility-strip" id="mobile-utility-strip">
+            <select id="mobile-category-select" class="mob-util-select" aria-label="파일 종류 필터">
+                <option value="all">전체 (0)</option>
+                <option value="video">영상 (0)</option>
+                <option value="image">사진 (0)</option>
+                <option value="audio">오디오 (0)</option>
+                <option value="text">문서·자막 (0)</option>
+                <option value="other">압축·기타 (0)</option>
+            </select>
+            <button id="mobile-sort-cycle" class="mob-util-btn" type="button" title="정렬 기준 전환">이름 ▲</button>
+            <button id="mobile-view-toggle" class="mob-util-btn mob-util-icon" type="button" title="타일/목록 보기 전환" aria-label="보기 전환">
+                <svg id="mob-icon-grid" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <svg id="mob-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            </button>
+            <button id="mobile-disk-pill" class="mob-util-btn mob-util-disk" type="button" title="스토리지 및 시스템 상태 보기">
+                <span id="mobile-disk-text">-- GB</span>
+            </button>
+        </div>
+
+        <!-- Quick Favorites & Category Filter Bar -->
+        <div class="filter-favorites-row">
+            <div class="category-filters" id="category-filters">
+                <button class="filter-chip active" data-category="all">전체 <span class="chip-count" id="count-all">0</span></button>
+                <button class="filter-chip" data-category="video">영상 <span class="chip-count" id="count-video">0</span></button>
+                <button class="filter-chip" data-category="image">사진 <span class="chip-count" id="count-image">0</span></button>
+                <button class="filter-chip" data-category="audio">오디오 <span class="chip-count" id="count-audio">0</span></button>
+                <button class="filter-chip" data-category="text">문서·자막 <span class="chip-count" id="count-text">0</span></button>
+                <button class="filter-chip" data-category="other">압축·기타 <span class="chip-count" id="count-other">0</span></button>
+            </div>
+
+            <div class="favorites-bar" id="favorites-bar" style="display: none;">
+                <span class="fav-label">즐겨찾기</span>
+                <div class="favorites-list" id="favorites-list"></div>
+            </div>
+        </div>
+
+        <!-- Deep Search Active Banner -->
+        <div class="clipboard-banner" id="deep-search-banner" style="display: none;">
+            <div class="clipboard-info">
+                <span class="clipboard-badge">검색 결과</span>
+                <span id="deep-search-banner-text">하위 폴더 검색 결과입니다.</span>
+            </div>
+            <div class="clipboard-actions">
+                <button id="btn-exit-deep-search" class="btn btn-secondary btn-small">돌아가기</button>
+            </div>
+        </div>
+
+        <!-- Clipboard Move/Copy Action Bar -->
+        <div class="clipboard-banner" id="move-banner" style="display: none;">
+            <div class="clipboard-info">
+                <span class="clipboard-badge" id="clipboard-badge">이동 대기</span>
+                <span id="move-banner-text">0개 항목이 선택되었습니다.</span>
+            </div>
+            <div class="clipboard-actions">
+                <button id="btn-pick-dest-folder" class="btn btn-secondary btn-small" title="폴더 트리에서 대상 폴더를 바로 골라 이동/복사 실행">폴더 지정...</button>
+                <button id="btn-paste-move" class="btn btn-accent btn-small">여기에 붙여넣기</button>
+                <button id="btn-cancel-move" class="btn btn-secondary btn-small">취소</button>
+            </div>
+        </div>
+
+        <!-- Upload Progress Banner (With Real-time Speed, ETA & Abort Button) -->
+        <div class="upload-banner" id="upload-banner" style="display: none;">
+            <div class="upload-banner-top">
+                <span id="upload-banner-title">파일 업로드 중...</span>
+                <div class="upload-banner-right">
+                    <span id="upload-banner-speed" class="upload-speed-meta"></span>
+                    <span id="upload-banner-percent">0%</span>
+                    <button id="btn-cancel-upload" class="btn btn-danger btn-small" style="padding: 2px 8px; font-size: 0.75rem;">중단</button>
+                </div>
+            </div>
+            <div class="upload-progress-bg">
+                <div class="upload-progress-fill" id="upload-progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Main Content Area with Dropzone -->
+        <main class="main-content" id="drop-zone">
+            <!-- Drag & Drop Overlay (file-drop spring core) -->
+            <div class="drag-overlay" id="drag-overlay">
+                <div class="drag-message db-drop-zone" id="db-drop-zone">
+                    <div class="db-drop-core" id="db-drop-core" aria-hidden="true">
+                        <svg class="db-drop-ring" viewBox="0 0 72 72" fill="none" stroke-width="3" stroke-linecap="round">
+                            <circle class="db-drop-trk" cx="36" cy="36" r="33"/>
+                            <circle class="db-drop-arc" cx="36" cy="36" r="33"/>
+                        </svg>
+                        <span class="db-drop-arrow">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+                        </span>
+                    </div>
+                    <h2>파일 또는 폴더를 여기에 놓으세요</h2>
+                    <p>폴더를 놓으면 하위 구조가 유지되며, 8MB 초과 대용량 파일은 자동 분할 전송됩니다.</p>
+                </div>
+            </div>
+
+            <!-- Workspace: Collapsible Desktop Lazy Folder Tree + File View -->
+            <div class="explorer-workspace">
+                <aside class="folder-sidebar" id="folder-sidebar" aria-label="폴더 트리" style="display: none;">
+                    <div class="folder-sidebar-header">
+                        <span>폴더 트리</span>
+                        <button id="btn-close-sidebar" class="btn-crumb-tool" title="사이드바 닫기" aria-label="사이드바 닫기">&times;</button>
+                    </div>
+                    <div class="folder-sidebar-tree" id="folder-sidebar-tree"></div>
+                </aside>
+
+                <!-- Content View (Grid or List) -->
+                <div class="content-view grid-view" id="file-container">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>파일 목록을 불러오는 중...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Statusbar -->
+        <footer class="app-statusbar">
+            <div class="status-left">
+                <span id="status-item-count">0개 항목</span>
+                <span class="status-divider">|</span>
+                <span id="status-selection-info">선택된 항목 없음</span>
+                <button id="btn-clear-selection" class="btn-clear-sel" style="display: none;">선택 해제</button>
+            </div>
+            <div class="status-right">
+                <button id="btn-open-trash" class="btn-link-style" title="삭제된 항목 복원 및 휴지통 비우기">휴지통 <span id="trash-count-badge" class="trash-count-badge" style="display: none;">0</span></button>
+                <span class="status-divider">|</span>
+                <button id="btn-open-system" class="btn-link-style" title="NAS CPU, 메모리, 가동시간 실시간 상태 모니터">시스템 상태</button>
+                <span class="status-divider">|</span>
+                <button id="btn-open-help" class="btn-link-style" title="단축키 및 사용법 보기 (?)">단축키 안내 (?)</button>
+                <span class="status-divider">|</span>
+                <a href="/player/" class="status-link">
+                    <span>Player</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1.5px; margin-left: 2px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Right-Click Context Menu -->
+    <div id="context-menu" class="context-menu"></div>
+
+    <!-- Text & Subtitle Editor Modal (With Find & Replace Bar) -->
+    <div class="modal" id="text-modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-title" id="text-modal-title">파일 내용</span>
+                    <span class="editor-modified-badge" id="editor-modified-badge" style="display:none;">● 수정됨</span>
+                </div>
+                <div class="modal-header-actions">
+                    <button id="btn-sub-sync-minus" class="btn btn-secondary btn-small" style="display: none;" title="자막 전체 싱크 0.5초 당기기 (-500ms)">-0.5s</button>
+                    <button id="btn-sub-sync-plus" class="btn btn-secondary btn-small" style="display: none;" title="자막 전체 싱크 0.5초 늦추기 (+500ms)">+0.5s</button>
+                    <button id="btn-sub-smi-to-srt" class="btn btn-secondary btn-small" style="display: none;" title="현재 SMI 자막을 UTF-8 SRT 파일로 변환 저장">SMI→SRT</button>
+                    <button id="btn-editor-json-format" class="btn btn-secondary btn-small" style="display: none;" title="JSON 문법 검증 및 보기 좋게 들여쓰기 정렬">{ } JSON 정렬</button>
+                    <button id="btn-editor-md-preview" class="btn btn-secondary btn-small" style="display: none;" title="마크다운(Markdown) 렌더링 미리보기 전환">미리보기</button>
+                    <button id="btn-editor-find-toggle" class="btn btn-secondary btn-small" title="찾기 및 바꾸기 (Ctrl+F)">찾기/바꾸기</button>
+                    <button id="btn-editor-wrap" class="btn btn-secondary btn-small" title="자동 줄바꿈 켜기/끄기">줄바꿈</button>
+                    <button id="btn-editor-font-down" class="btn btn-secondary btn-small" title="글자 작게">A-</button>
+                    <button id="btn-editor-font-up" class="btn btn-secondary btn-small" title="글자 크게">A+</button>
+                    <button id="btn-download-text" class="btn btn-secondary btn-small" title="원본 파일 다운로드">다운로드</button>
+                    <button id="btn-save-text" class="btn btn-accent btn-small" title="저장 (Ctrl+S)">저장</button>
+                    <button class="modal-close" data-close="text-modal">&times;</button>
+                </div>
+            </div>
+            <div class="editor-find-bar" id="editor-find-bar" style="display: none;">
+                <input type="text" id="editor-find-input" class="form-input editor-find-input" placeholder="찾을 내용...">
+                <input type="text" id="editor-replace-input" class="form-input editor-find-input" placeholder="바꿀 내용...">
+                <button id="btn-editor-find-next" class="btn btn-secondary btn-small">다음 찾기</button>
+                <button id="btn-editor-replace-one" class="btn btn-secondary btn-small">바꾸기</button>
+                <button id="btn-editor-replace-all" class="btn btn-accent btn-small">모두 바꾸기</button>
+            </div>
+            <div class="modal-body editor-modal-body">
+                <textarea id="text-editor" spellcheck="false"></textarea>
+                <div id="markdown-preview" class="markdown-preview" style="display: none;"></div>
+            </div>
+            <div class="editor-statusbar">
+                <span id="editor-stats">줄: 1 | 글자: 0</span>
+                <span><strong id="editor-encoding-badge" style="color: var(--accent);">UTF-8</strong> · Ctrl+F 찾기 · Tab(공백 4칸) · Ctrl+S 저장</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview Modal with Gallery Navigation, Zoom/Rotate, Slideshow & Fullscreen -->
+    <div class="modal" id="image-modal">
+        <div class="modal-dialog modal-gallery" id="image-modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-title" id="image-modal-title">이미지 미리보기</span>
+                    <span class="gallery-counter" id="image-gallery-counter"></span>
+                    <span class="gallery-counter" id="image-res-badge" style="display: none; color: #cbd5e1;"></span>
+                </div>
+                <div class="modal-header-actions">
+                    <button id="btn-img-slideshow" class="btn btn-secondary btn-small" title="슬라이드쇼 자동 넘김 (3초)">슬라이드쇼</button>
+                    <button id="btn-img-zoom-out" class="btn btn-secondary btn-small" title="축소 (-)">−</button>
+                    <button id="btn-img-zoom-reset" class="btn btn-secondary btn-small" title="원래 크기로 (100%)">100%</button>
+                    <button id="btn-img-zoom-in" class="btn btn-secondary btn-small" title="확대 (+)">+</button>
+                    <button id="btn-img-rotate" class="btn btn-secondary btn-small" title="90도 회전">↻ 회전</button>
+                    <button id="btn-img-fullscreen" class="btn btn-secondary btn-small" title="전체화면 전환">전체화면</button>
+                    <button id="btn-download-image" class="btn btn-secondary btn-small" title="원본 이미지 다운로드">다운로드</button>
+                    <button class="modal-close" data-close="image-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body image-body" id="image-modal-body">
+                <button id="btn-image-prev" class="gallery-nav-btn prev" title="이전 이미지 (←)" aria-label="이전 이미지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <img id="image-preview" src="" alt="미리보기">
+                <button id="btn-image-next" class="gallery-nav-btn next" title="다음 이미지 (→)" aria-label="다음 이미지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sleek Custom Audio Player Modal -->
+    <div class="modal" id="audio-modal">
+        <div class="modal-dialog modal-audio">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-title" id="audio-modal-title">오디오 플레이어</span>
+                    <span class="gallery-counter" id="audio-format-badge">AUDIO</span>
+                </div>
+                <div class="modal-header-actions">
+                    <button id="btn-audio-minimize" class="btn btn-secondary btn-small" title="하단 미니 플레이어로 최소화 (폴더 탐색 중 계속 재생)">최소화</button>
+                    <button id="btn-download-audio" class="btn btn-secondary btn-small" title="원본 오디오 다운로드">다운로드</button>
+                    <button class="modal-close" data-close="audio-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body audio-player-body">
+                <div class="audio-hero-row">
+                    <div class="audio-disc-art" id="audio-disc-art">
+                        <div class="audio-eq-bars" id="audio-eq-bars">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <div class="audio-meta-col">
+                        <div class="audio-track-name" id="audio-track-name">-</div>
+                        <div class="audio-track-sub" id="audio-track-sub">폴더 내 오디오 스트리밍</div>
+                    </div>
+                </div>
+
+                <!-- Hidden native audio element for streaming engine -->
+                <audio id="audio-player" preload="metadata" style="display: none;"></audio>
+
+                <div class="audio-scrubber-wrap">
+                    <input type="range" id="audio-seek-slider" class="audio-range-slider" min="0" max="100" step="0.1" value="0">
+                    <div class="audio-time-row">
+                        <span id="audio-time-current">00:00</span>
+                        <span id="audio-time-total">00:00</span>
+                    </div>
+                </div>
+
+                <div class="audio-transport-bar">
+                    <button id="btn-audio-loop" class="audio-ctrl-btn" title="반복 재생 전환 (전곡 순환 / 한곡 반복)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                    </button>
+                    <button id="btn-audio-prev" class="audio-ctrl-btn" title="이전 곡">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line></svg>
+                    </button>
+                    <button id="btn-audio-play" class="audio-play-fab" title="재생 / 일시정지 (Space)">
+                        <svg id="icon-audio-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                        <svg id="icon-audio-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                    </button>
+                    <button id="btn-audio-next" class="audio-ctrl-btn" title="다음 곡">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line></svg>
+                    </button>
+                    <button id="btn-audio-speed" class="audio-ctrl-btn audio-speed-btn" title="재생 속도 변경 (0.75x ~ 2.0x)">1.0x</button>
+                    <div class="audio-vol-group">
+                        <button id="btn-audio-mute" class="audio-ctrl-btn" title="음소거 토글">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                        </button>
+                        <input type="range" id="audio-vol-slider" class="audio-vol-slider" min="0" max="1" step="0.02" value="1">
+                    </div>
+                </div>
+
+                <div class="audio-playlist-box" id="audio-playlist-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Archive Preview & Extract Modal (.zip, .tar, .tar.gz, .tgz) -->
+    <div class="modal" id="archive-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-title" id="archive-modal-title">압축 파일 내용</span>
+                    <span class="gallery-counter" id="archive-meta-badge"></span>
+                </div>
+                <div class="modal-header-actions">
+                    <button id="btn-download-archive" class="btn btn-secondary btn-small">다운로드</button>
+                    <button class="modal-close" data-close="archive-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="archive-modal-body" style="max-height: 55vh;"></div>
+            <div class="modal-footer">
+                <button id="btn-extract-here" class="btn btn-secondary">현재 폴더에 풀기</button>
+                <button id="btn-extract-subfolder" class="btn btn-accent">새 하위 폴더로 압축 풀기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch Rename Modal -->
+    <div class="modal" id="batch-rename-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <span class="modal-title">다중 항목 일괄 이름 변경</span>
+                <button class="modal-close" data-close="batch-rename-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="batch-controls-grid">
+                    <div>
+                        <label class="info-label">찾을 문자열</label>
+                        <input type="text" id="batch-find" class="form-input" placeholder="예: [1080p]">
+                    </div>
+                    <div>
+                        <label class="info-label">바꿀 문자열 (비워두면 삭제)</label>
+                        <input type="text" id="batch-replace" class="form-input" placeholder="예: ">
+                    </div>
+                    <div>
+                        <label class="info-label">앞에 붙일 말 (접두사)</label>
+                        <input type="text" id="batch-prefix" class="form-input" placeholder="예: [더빙] ">
+                    </div>
+                    <div>
+                        <label class="info-label">뒤에 붙일 말 (확장자 앞 접미사)</label>
+                        <input type="text" id="batch-suffix" class="form-input" placeholder="예: _수정본">
+                    </div>
+                </div>
+                <label class="batch-chk-row">
+                    <input type="checkbox" id="batch-numbering">
+                    <span>뒤에 일련번호 붙이기 (_01, _02, _03...)</span>
+                </label>
+                <div class="batch-preview-list" id="batch-preview-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close="batch-rename-modal">취소</button>
+                <button id="btn-batch-rename-confirm" class="btn btn-accent">일괄 변경 실행</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Detailed Info / Properties Modal -->
+    <div class="modal" id="info-modal">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <span class="modal-title" id="info-modal-title">항목 상세 정보</span>
+                <button class="modal-close" data-close="info-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="info-modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close="info-modal">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts & Help Modal -->
+    <div class="modal" id="help-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <span class="modal-title">단축키 및 주요 기능 안내</span>
+                <button class="modal-close" data-close="help-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-grid">
+                    <div class="info-row"><span class="info-label">빠른 이동 · 명령 팔레트</span><div class="info-val"><span><code>Ctrl + K</code> 최근 폴더, 즐겨찾기, 주요 기능 즉시 실행</span></div></div>
+                    <div class="info-row"><span class="info-label">실행 취소 (Undo)</span><div class="info-val"><span><code>Ctrl + Z</code> 직전 이름 변경·이동·휴지통 삭제 즉시 되돌리기</span></div></div>
+                    <div class="info-row"><span class="info-label">실시간 필터 / 하위 통합검색</span><div class="info-val"><span><code>/</code> 키 입력 후 타이핑 (<code>Enter</code>: 하위폴더 전체 검색)</span></div></div>
+                    <div class="info-row"><span class="info-label">키보드 방향키 탐색 및 실행</span><div class="info-val"><span><code>↑ ↓ ← →</code> 방향키로 항목 이동 / <code>Enter</code> 열기 / <code>Space</code> 미리보기</span></div></div>
+                    <div class="info-row"><span class="info-label">마우스 드래그 박스 다중 선택</span><div class="info-val"><span>빈 공간에서 마우스 왼쪽 버튼을 누른 채 드래그하여 영역 선택</span></div></div>
+                    <div class="info-row"><span class="info-label">범위 선택 / 개별 다중 선택</span><div class="info-val"><span><code>Shift + 클릭</code> (연속 범위) / <code>Ctrl + 클릭</code> (개별 토글)</span></div></div>
+                    <div class="info-row"><span class="info-label">마우스 드래그 폴더 이동</span><div class="info-val"><span>항목을 끌어서 폴더 카드나 상단 경로(Breadcrumb)에 드롭</span></div></div>
+                    <div class="info-row"><span class="info-label">폴더 통째로 업로드</span><div class="info-val"><span>PC의 폴더를 브라우저 화면에 드래그 앤 드롭 (하위 구조 유지)</span></div></div>
+                    <div class="info-row"><span class="info-label">외부 플레이어 스트리밍 링크</span><div class="info-val"><span>영상/음악 우클릭 → <code>스트리밍 직링크 복사</code> (팟플레이어/VLC 연동)</span></div></div>
+                    <div class="info-row"><span class="info-label">복사 / 잘라내기 / 붙여넣기</span><div class="info-val"><span><code>Ctrl + C</code> (복사) / <code>Ctrl + X</code> (이동) / <code>Ctrl + V</code> (붙여넣기)</span></div></div>
+                    <div class="info-row"><span class="info-label">이름 변경 / 삭제 / 선택 제어</span><div class="info-val"><span><code>F2</code> (이름변경) / <code>Delete</code> (삭제) / <code>Ctrl + A</code> (전체선택) / <code>Ctrl + I</code> (선택반전)</span></div></div>
+                    <div class="info-row"><span class="info-label">상세 속성 및 폴더 용량 계산</span><div class="info-val"><span><code>Alt + Enter</code> 또는 우클릭 → 상세 속성 (SMB 경로·해시 검증 지원)</span></div></div>
+                    <div class="info-row"><span class="info-label">상위 폴더 이동 / 창 닫기</span><div class="info-val"><span><code>Backspace</code> (상위 폴더) / <code>Esc</code> (열린 모달 및 메뉴 닫기)</span></div></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-accent" data-close="help-modal">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Destination Folder Tree Picker Modal -->
+    <div class="modal" id="folder-tree-modal">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <span class="modal-title" id="folder-tree-modal-title">대상 폴더 선택</span>
+                <button class="modal-close" data-close="folder-tree-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="folder-tree-modal-body" style="max-height: 55vh;"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close="folder-tree-modal">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAS System Resource Monitor Modal -->
+    <div class="modal" id="system-modal">
+        <div class="modal-dialog modal-system">
+            <div class="modal-header">
+                <span class="modal-title">NAS 스토리지 · 시스템 리소스</span>
+                <div class="modal-header-actions">
+                    <button id="btn-reanalyze-storage" class="btn btn-secondary btn-small" title="캐시를 무시하고 스토리지 분류 다시 스캔">스토리지 재분석</button>
+                    <button id="btn-refresh-system" class="btn btn-secondary btn-small" title="실시간 CPU/RAM 새로고침">새로고침</button>
+                    <button class="modal-close" data-close="system-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="system-modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close="system-modal">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Modal (New folder / New file / Rename) -->
+    <div class="modal" id="prompt-modal">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <span class="modal-title" id="prompt-title">입력</span>
+                <button class="modal-close" data-close="prompt-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="prompt-input" class="form-input">
+            </div>
+            <div class="modal-footer">
+                <button id="prompt-cancel" class="btn btn-secondary">취소</button>
+                <button id="prompt-confirm" class="btn btn-accent">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safe Trash Bin Modal -->
+    <div class="modal" id="trash-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-title">휴지통</span>
+                    <span class="gallery-counter" id="trash-meta-badge"></span>
+                </div>
+                <div class="modal-header-actions">
+                    <button id="btn-refresh-trash" class="btn btn-secondary btn-small" title="새로고침">새로고침</button>
+                    <button class="modal-close" data-close="trash-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="trash-modal-body" style="max-height: 55vh;"></div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <span style="font-size: 0.76rem; color: var(--text-muted);">30일 경과 항목은 자동 정리됩니다.</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button id="btn-empty-trash" class="db-hold-btn" title="1초간 길게 눌러 휴지통 전체 영구 삭제" aria-label="길게 눌러 휴지통 비우기">
+                        <span class="db-hold-fill"></span>
+                        <span class="db-hold-label base">길게 눌러 비우기</span>
+                        <span class="db-hold-label top" aria-hidden="true">길게 눌러 비우기</span>
+                        <svg class="db-hold-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                    </button>
+                    <button class="btn btn-secondary btn-small" data-close="trash-modal">닫기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline PDF Preview Modal -->
+    <div class="modal" id="pdf-modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <span class="modal-title" id="pdf-modal-title">PDF 미리보기</span>
+                <div class="modal-header-actions">
+                    <a id="btn-pdf-newtab" class="btn btn-secondary btn-small" target="_blank" rel="noopener noreferrer">새 탭</a>
+                    <button id="btn-download-pdf" class="btn btn-secondary btn-small">다운로드</button>
+                    <button class="modal-close" data-close="pdf-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body pdf-modal-body">
+                <iframe id="pdf-preview-frame" title="PDF 미리보기"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Palette Modal (Ctrl+K) -->
+    <div class="modal" id="cmd-palette-modal" role="dialog" aria-modal="true" aria-label="빠른 이동 및 명령 팔레트">
+        <div class="modal-dialog modal-cmd-palette">
+            <div class="cmd-palette-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="cmd-palette-input" class="cmd-palette-input" placeholder="최근 폴더, 즐겨찾기, 명령 검색... (↑↓ 이동, Enter 실행)" autocomplete="off">
+                <kbd class="cmd-kbd">ESC</kbd>
+            </div>
+            <div class="cmd-palette-list" id="cmd-palette-list"></div>
+        </div>
+    </div>
+
+    <!-- Duplicate File Finder Modal -->
+    <div class="modal" id="duplicates-modal" role="dialog" aria-modal="true" aria-label="중복 파일 정리">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-title">중복 파일 정리</span>
+                    <span class="gallery-counter" id="duplicates-meta-badge"></span>
+                </div>
+                <div class="modal-header-actions">
+                    <button id="btn-refresh-duplicates" class="btn btn-secondary btn-small">다시 스캔</button>
+                    <button class="modal-close" data-close="duplicates-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="duplicates-modal-body" style="max-height: 60vh;"></div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <span style="font-size: 0.76rem; color: var(--text-muted);">100KB 이상 파일의 크기·부분 해시(192KB)를 비교합니다. 삭제 시 휴지통으로 안전 이동됩니다.</span>
+                <button class="btn btn-secondary btn-small" data-close="duplicates-modal">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline Video Preview Modal (for non-Public browser-playable videos) -->
+    <div class="modal" id="video-preview-modal" role="dialog" aria-modal="true" aria-label="영상 미리보기">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <span class="modal-title" id="video-preview-title">영상 미리보기</span>
+                <div class="modal-header-actions">
+                    <button id="btn-download-video-preview" class="btn btn-secondary btn-small">다운로드</button>
+                    <button class="modal-close" data-close="video-preview-modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body video-preview-body">
+                <video id="video-preview-player" controls playsinline preload="metadata"></video>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Audio Mini-Player Bar -->
+    <div id="audio-mini-bar" class="audio-mini-bar" style="display: none;">
+        <div class="audio-mini-left" id="audio-mini-restore" title="클릭하여 오디오 플레이어 창 복원">
+            <span class="audio-mini-dot" id="audio-mini-dot"></span>
+            <span class="audio-mini-title" id="audio-mini-title">-</span>
+        </div>
+        <div class="audio-mini-controls">
+            <button id="btn-mini-prev" class="audio-mini-btn" title="이전 곡">&laquo;</button>
+            <button id="btn-mini-play" class="audio-mini-btn audio-mini-play" title="재생 / 일시정지">재생</button>
+            <button id="btn-mini-next" class="audio-mini-btn" title="다음 곡">&raquo;</button>
+            <button id="btn-mini-expand" class="audio-mini-btn" title="플레이어 창 열기">열기</button>
+            <button id="btn-mini-close" class="audio-mini-btn" title="재생 중지 및 닫기">&times;</button>
+        </div>
+    </div>
+
+    <!-- Mobile Multi-Selection Floating Bottom Action Bar -->
+    <div id="mobile-selection-bar" class="mobile-selection-bar" style="display: none;">
+        <div class="mob-sel-info">
+            <span id="mob-sel-count" class="mob-sel-count">0개</span>
+            <button id="mob-btn-clear" class="mob-sel-btn">해제</button>
+        </div>
+        <div class="mob-sel-actions">
+            <button id="mob-btn-download" class="mob-sel-btn">다운로드</button>
+            <button id="mob-btn-copy" class="mob-sel-btn">복사</button>
+            <button id="mob-btn-move" class="mob-sel-btn">이동</button>
+            <button id="mob-btn-compress" class="mob-sel-btn">압축</button>
+            <button id="mob-btn-delete" class="mob-sel-btn mob-sel-danger">삭제</button>
+        </div>
+    </div>
+
+    <!-- Lasso / Marquee Selection Box -->
+    <div id="selection-marquee" class="selection-marquee" style="display: none;"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js?v=20261201_1"></script>
+</body>
+</html>
