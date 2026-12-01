@@ -5597,13 +5597,12 @@ window.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     const isTyping = (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable));
 
-    // Ctrl+K: Command Palette
+    // Ctrl+K: Focus unified search input (matching Media Player)
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (cmdPaletteModal && cmdPaletteModal.classList.contains('active')) {
-            closeModal(cmdPaletteModal);
-        } else {
-            openCommandPalette();
+        if (searchInput) {
+            searchInput.focus();
+            searchInput.select();
         }
         return;
     }

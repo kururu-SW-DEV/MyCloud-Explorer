@@ -3914,3 +3914,38 @@ button, .btn, .btn-deep-search, .btn-sort, .btn-layout, .filter-chip, .fav-chip,
         display: none;
     }
 }
+
+/* Polished Uniform-Height Navbar Actions (matching Media Player) */
+.nav-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.nav-actions .btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: rgba(38, 51, 77, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.nav-actions .btn.btn-nav-icon {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+}
+.nav-actions .btn:disabled {
+    opacity: 0.36;
+    cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+    .nav-actions .btn:not(:disabled):hover {
+        background: rgba(56, 189, 248, 0.14);
+        border-color: rgba(56, 189, 248, 0.35);
+        color: #f8fafc;
+    }
+}
