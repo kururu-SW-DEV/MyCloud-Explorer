@@ -4198,59 +4198,42 @@ function mountStorageMeter(hostEl, smData) {
         }
     }
 
-    const HT = S(0), HH = S(44);
+    const HT = S(0);
     const critDamp = (k) => 2 * Math.sqrt(k);
     tune(HT, 300, critDamp(300));
-    tune(HH, 300, critDamp(300));
 
+    const totalUsedInit = Math.max(0.01, Number(smData.used_gb) || 0);
     const total = roller(numEl, 38);
     const C = smData.categories.slice(0, 3).map((d, i) => {
+        const sizeGb = Number(d.size_gb) || 0;
+        const pct = Math.min(100, Math.round((sizeGb / totalUsedInit) * 1000) / 10);
         const wrap = document.createElement('div');
         wrap.innerHTML = `
-            <button type="button" class="sm-row" aria-expanded="false" aria-controls="sm-pan-${i}">
+            <button type="button" class="sm-row" aria-pressed="false">
                 <span class="sm-dot sm-c${i}"></span>
-                <span class="sm-nm">${escapeHtml(d.name)} <span class="sm-cnt">${d.file_count || 0}개</span></span>
+                <span class="sm-nm">${escapeHtml(d.name)} <span class="sm-cnt">${d.file_count || 0}개 · ${pct.toFixed(1)}%</span></span>
                 <span class="sm-sz sm-roll-line"></span>
             </button>
-            <div class="sm-pan" id="sm-pan-${i}">
-                <div class="sm-pan-in">
-                    <div class="sm-file sm-roll-line"></div>
-                </div>
-            </div>
         `;
         catsEl.appendChild(wrap);
         const row = wrap.querySelector('.sm-row');
-        const pan = wrap.querySelector('.sm-pan');
-        const panIn = wrap.querySelector('.sm-pan-in');
         const c = {
-            i, d, row, pan, panIn,
+            i, d, row,
             dot: wrap.querySelector('.sm-dot'),
             sz: rollLine(wrap.querySelector('.sm-sz')),
-            file: rollLine(wrap.querySelector('.sm-file'), 36),
-            queue: Array.isArray(d.files) ? d.files.slice() : [],
-            size: Number(d.size_gb) || 0,
-            W: S(0), H: S(1), O: S(1), P: S(0), D: S(1)
+            size: sizeGb,
+            W: S(0), H: S(1), O: S(1), D: S(1)
         };
         tune(c.W, T.soft[0], T.soft[1]);
         tune(c.H, T.pop[0], T.pop[1]);
         tune(c.O, T.fade[0], T.fade[1]);
-        tune(c.P, 300, critDamp(300));
         tune(c.D, T.pop[0], T.pop[1]);
         return c;
     });
-    catsEl.style.height = (C.length * 44 + 50) + 'px';
+    hl.style.height = '44px';
 
     const fmtGb = v => `${v.toFixed(1)} GB`;
     const otherSystemGb = Math.max(0, (Number(smData.used_gb) || 0) - C.reduce((a, c) => a + c.size, 0));
-
-    function showFile(c) {
-        const f = c.queue[0];
-        if (f) {
-            c.file.set(f.rel_path, `<b>${escapeHtml(f.name)}</b><em>${escapeHtml(f.folder)} · ${escapeHtml(f.size_formatted)}</em>`);
-        } else {
-            c.file.set('tidy', '<b>표시할 대용량 항목 없음</b><em>해당 분류에 파일이 없습니다</em>');
-        }
-    }
 
     function refresh(first) {
         C.forEach(c => {
@@ -4268,11 +4251,10 @@ function mountStorageMeter(hostEl, smData) {
         if (i === sel) return;
         sel = i;
         HT.t = i * 44;
-        HH.t = 94;
         C.forEach(c => {
             const on = c.i === i;
+            c.row.setAttribute('aria-pressed', String(on));
             c.row.setAttribute('aria-expanded', String(on));
-            c.P.t = on ? 1 : 0;
             c.H.t = 1;
             c.O.t = on ? 1 : 0.32;
             if (on) {
@@ -4304,12 +4286,10 @@ function mountStorageMeter(hostEl, smData) {
         C[n].row.focus();
     });
 
-    C.forEach(c => { showFile(c); });
     refresh(true);
     pick(0);
-    C.forEach(c => { c.P.x = c.P.t; c.O.x = c.O.t; c.H.x = c.H.t; c.D.x = 1; });
+    C.forEach(c => { c.O.x = c.O.t; c.H.x = c.H.t; c.D.x = 1; });
     HT.x = HT.t;
-    HH.x = HH.t;
 
     function loop(now) {
         rafId = 0;
@@ -4323,16 +4303,13 @@ function mountStorageMeter(hostEl, smData) {
             const sdt = dt / sub;
             total.step(sdt);
             step(HT, sdt);
-            step(HH, sdt);
             C.forEach(c => {
-                [c.W, c.H, c.O, c.P, c.D].forEach(s => step(s, sdt));
+                [c.W, c.H, c.O, c.D].forEach(s => step(s, sdt));
                 c.sz.step(sdt);
-                c.file.step(sdt);
             });
         }
         total.render();
         hl.style.transform = `translateY(${HT.x.toFixed(2)}px)`;
-        hl.style.height = HH.x.toFixed(2) + 'px';
         const bw = bar.clientWidth || 380;
         const sumCats = C.reduce((a, c) => a + c.size, 0);
         const visualCap = Math.max(CAP, sumCats * 1.05);
@@ -4348,20 +4325,15 @@ function mountStorageMeter(hostEl, smData) {
                 seg.style.opacity = clamp(c.O.x, 0, 1).toFixed(3);
             }
             x += w;
-            const p = clamp(c.P.x, 0, 1);
-            c.pan.style.height = (50 * p).toFixed(2) + 'px';
-            c.panIn.style.opacity = clamp(c.P.x * 1.8 - 0.8, 0, 1).toFixed(3);
-            c.panIn.style.transform = `translateY(${((1 - p) * -6).toFixed(2)}px)`;
             c.dot.style.transform = `scale(${Math.max(0, c.D.x).toFixed(4)})`;
             c.sz.render();
-            c.file.render();
         });
 
         // Auto-sleep rAF when all springs settle and no timers pending
-        let active = timers.length > 0 || !isSpringSettled(HT) || !isSpringSettled(HH);
+        let active = timers.length > 0 || !isSpringSettled(HT);
         if (!active) {
             for (const c of C) {
-                if (!isSpringSettled(c.W) || !isSpringSettled(c.H) || !isSpringSettled(c.O) || !isSpringSettled(c.P) || !isSpringSettled(c.D)) {
+                if (!isSpringSettled(c.W) || !isSpringSettled(c.H) || !isSpringSettled(c.O) || !isSpringSettled(c.D)) {
                     active = true;
                     break;
                 }
