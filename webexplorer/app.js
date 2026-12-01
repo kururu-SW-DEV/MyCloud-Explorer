@@ -147,7 +147,6 @@ const diskFill = document.getElementById('disk-fill');
 const statusItemCount = document.getElementById('status-item-count');
 const statusSelectionInfo = document.getElementById('status-selection-info');
 const btnClearSelection = document.getElementById('btn-clear-selection');
-const btnOpenHelp = document.getElementById('btn-open-help');
 
 // Sort Buttons
 const btnSortName = document.getElementById('btn-sort-name');
@@ -253,7 +252,6 @@ const btnBatchRenameConfirm = document.getElementById('btn-batch-rename-confirm'
 const infoModal = document.getElementById('info-modal');
 const infoModalTitle = document.getElementById('info-modal-title');
 const infoModalBody = document.getElementById('info-modal-body');
-const helpModal = document.getElementById('help-modal');
 const btnOpenSystem = document.getElementById('btn-open-system');
 const systemModal = document.getElementById('system-modal');
 const systemModalBody = document.getElementById('system-modal-body');
@@ -4051,10 +4049,6 @@ searchClear.onclick = () => {
     searchInput.focus();
 };
 
-if (btnOpenHelp && helpModal) {
-    btnOpenHelp.onclick = () => helpModal.classList.add('active');
-}
-
 let activeStorageMeterCleanup = null;
 
 function destroyStorageMeter() {
@@ -4751,13 +4745,6 @@ window.addEventListener('keydown', (e) => {
         return;
     }
 
-    // '?' opens help modal
-    if (e.key === '?' && helpModal) {
-        e.preventDefault();
-        helpModal.classList.add('active');
-        return;
-    }
-
     // Backspace goes to parent folder
     if (e.key === 'Backspace' && currentPath) {
         e.preventDefault();
@@ -5272,9 +5259,7 @@ function buildCommandPaletteCatalog() {
         { title: '휴지통 열기', sub: '삭제된 항목 복원 및 비우기', run: () => openTrashModal() },
         { title: 'NAS 스토리지 · 시스템 상태', sub: '스토리지 미터 및 CPU/RAM 모니터', run: () => openSystemStatusModal(false) },
         { title: '좌측 폴더 트리 사이드바 전환', sub: '데스크톱 폴더 트리 열기/닫기', run: () => toggleFolderSidebar() },
-        { title: '타일 / 목록 보기 전환', sub: '현재 보기 형태 전환', run: () => (viewMode === 'grid' ? btnViewList : btnViewGrid).click() },
-        { title: 'MyCloud Player로 이동', sub: '미디어 플레이어 열기 (/player/)', run: () => { window.location.href = '/player/'; } },
-        { title: '단축키 안내 보기', sub: '키보드 단축키 도움말', run: () => btnOpenHelp && btnOpenHelp.click() }
+        { title: '타일 / 목록 보기 전환', sub: '현재 보기 형태 전환', run: () => (viewMode === 'grid' ? btnViewList : btnViewGrid).click() }
     ];
     quickActions.forEach(a => entries.push(Object.assign({ group: '빠른 실행' }, a)));
     return entries;

@@ -273,8 +273,6 @@
                 <button id="btn-open-trash" class="btn-link-style" title="삭제된 항목 복원 및 휴지통 비우기">휴지통 <span id="trash-count-badge" class="trash-count-badge" style="display: none;">0</span></button>
                 <span class="status-divider">|</span>
                 <button id="btn-open-system" class="btn-link-style" title="NAS CPU, 메모리, 가동시간 실시간 상태 모니터">시스템 상태</button>
-                <span class="status-divider">|</span>
-                <button id="btn-open-help" class="btn-link-style" title="단축키 및 사용법 보기 (?)">단축키 안내 (?)</button>
             </div>
         </footer>
     </div>
@@ -491,36 +489,6 @@
         </div>
     </div>
 
-    <!-- Keyboard Shortcuts & Help Modal -->
-    <div class="modal" id="help-modal">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <span class="modal-title">단축키 및 주요 기능 안내</span>
-                <button class="modal-close" data-close="help-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="help-grid">
-                    <div class="info-row"><span class="info-label">빠른 이동 · 명령 팔레트</span><div class="info-val"><span><code>Ctrl + K</code> 최근 폴더, 즐겨찾기, 주요 기능 즉시 실행</span></div></div>
-                    <div class="info-row"><span class="info-label">실행 취소 (Undo)</span><div class="info-val"><span><code>Ctrl + Z</code> 직전 이름 변경·이동·휴지통 삭제 즉시 되돌리기</span></div></div>
-                    <div class="info-row"><span class="info-label">실시간 필터 / 하위 통합검색</span><div class="info-val"><span><code>/</code> 키 입력 후 타이핑 (<code>Enter</code>: 하위폴더 전체 검색)</span></div></div>
-                    <div class="info-row"><span class="info-label">키보드 방향키 탐색 및 실행</span><div class="info-val"><span><code>↑ ↓ ← →</code> 방향키로 항목 이동 / <code>Enter</code> 열기 / <code>Space</code> 미리보기</span></div></div>
-                    <div class="info-row"><span class="info-label">마우스 드래그 박스 다중 선택</span><div class="info-val"><span>빈 공간에서 마우스 왼쪽 버튼을 누른 채 드래그하여 영역 선택</span></div></div>
-                    <div class="info-row"><span class="info-label">범위 선택 / 개별 다중 선택</span><div class="info-val"><span><code>Shift + 클릭</code> (연속 범위) / <code>Ctrl + 클릭</code> (개별 토글)</span></div></div>
-                    <div class="info-row"><span class="info-label">마우스 드래그 폴더 이동</span><div class="info-val"><span>항목을 끌어서 폴더 카드나 상단 경로(Breadcrumb)에 드롭</span></div></div>
-                    <div class="info-row"><span class="info-label">폴더 통째로 업로드</span><div class="info-val"><span>PC의 폴더를 브라우저 화면에 드래그 앤 드롭 (하위 구조 유지)</span></div></div>
-                    <div class="info-row"><span class="info-label">외부 플레이어 스트리밍 링크</span><div class="info-val"><span>영상/음악 우클릭 → <code>스트리밍 직링크 복사</code> (팟플레이어/VLC 연동)</span></div></div>
-                    <div class="info-row"><span class="info-label">복사 / 잘라내기 / 붙여넣기</span><div class="info-val"><span><code>Ctrl + C</code> (복사) / <code>Ctrl + X</code> (이동) / <code>Ctrl + V</code> (붙여넣기)</span></div></div>
-                    <div class="info-row"><span class="info-label">이름 변경 / 삭제 / 선택 제어</span><div class="info-val"><span><code>F2</code> (이름변경) / <code>Delete</code> (삭제) / <code>Ctrl + A</code> (전체선택) / <code>Ctrl + I</code> (선택반전)</span></div></div>
-                    <div class="info-row"><span class="info-label">상세 속성 및 폴더 용량 계산</span><div class="info-val"><span><code>Alt + Enter</code> 또는 우클릭 → 상세 속성 (SMB 경로·해시 검증 지원)</span></div></div>
-                    <div class="info-row"><span class="info-label">상위 폴더 이동 / 창 닫기</span><div class="info-val"><span><code>Backspace</code> (상위 폴더) / <code>Esc</code> (열린 모달 및 메뉴 닫기)</span></div></div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-accent" data-close="help-modal">확인</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Quick Destination Folder Tree Picker Modal -->
     <div class="modal" id="folder-tree-modal">
         <div class="modal-dialog modal-sm">
@@ -701,6 +669,6 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast"></div>
 
-    <script src="app.js?v=20261201_1"></script>
+    <script src="app.js?v=20261202_1"></script>
 </body>
 </html>
